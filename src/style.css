@@ -106,7 +106,7 @@ nav button:last-child {
   gap: 6px;
 }
 #runway {
-  height: 350vh;
+  height: calc(100svh + 9 * clamp(170px, 30vh, 285px));
 }
 .stage {
   height: 100svh;
@@ -262,7 +262,7 @@ h2 {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 44px 1.5vw;
 }
 article,
@@ -313,7 +313,6 @@ article,
 .heart svg {
   width: 18px;
 }
-#atelier,
 .campaign {
   min-height: 88svh;
   display: flex;
@@ -322,53 +321,12 @@ article,
   padding: 5vh 8vw;
   background: linear-gradient(118deg, #c6b7a5, #f1eadb 44%, #b59c7d);
 }
-#atelier > div:first-child {
-  width: 44%;
-}
+
 p {
   line-height: 1.75;
   max-width: 38ch;
   color: #554d42;
   margin: 16px 0 26px;
-}
-.dress {
-  position: relative;
-  width: 56%;
-  height: 78svh;
-  touch-action: pan-y;
-  cursor: grab;
-  isolation: isolate;
-}
-.dress:before,
-.dress:after {
-  position: absolute;
-  content: "";
-  z-index: -1;
-  inset: 0 10% 12%;
-  border-radius: 50vw 50vw 0 0;
-  background: linear-gradient(120deg, #a18869, #f5e6cf 60%, #b29b79);
-  box-shadow: inset 4px 2px 18px #54330e55;
-}
-.dress:after {
-  inset: 83% 3% 6%;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse, #54302099, transparent 51%),
-    linear-gradient(120deg, #eee1cd, #cfbba1);
-  box-shadow:
-    0 4px #a98b59,
-    0 14px #af9a80,
-    0 26px 23px #503e3055;
-}
-.dress small {
-  position: absolute;
-  left: 50%;
-  bottom: -3%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-.dress img {
-  margin: auto;
 }
 .campaign {
   background:
@@ -576,21 +534,6 @@ body:has(dialog[open]) {
   .heart svg {
     width: 15px;
   }
-  #atelier {
-    flex-direction: column;
-    padding: 55px 5vw;
-  }
-  #atelier > div:first-child {
-    width: 100%;
-  }
-  .dress {
-    width: 100%;
-    height: 57svh;
-    margin-top: 30px;
-  }
-  .dress small {
-    font-size: 8px;
-  }
   .campaign {
     background-position: 66% center;
     justify-content: end;
@@ -607,5 +550,411 @@ body:has(dialog[open]) {
   * {
     animation: none !important;
     transition: none !important;
+  }
+}
+#atelier {
+  position: relative;
+  height: 235svh;
+  background: #e5d9c9;
+}
+.salon {
+  position: sticky;
+  top: var(--bar);
+  height: calc(100svh - var(--bar));
+  isolation: isolate;
+  overflow: hidden;
+  background: url("/salon.webp") 50% 50% / 100% 100% no-repeat;
+}
+.salon:after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    0deg,
+    #fff8ecf5,
+    transparent 19%,
+    transparent 77%,
+    #fff9ec55
+  );
+  pointer-events: none;
+}
+.dress,
+.backup {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: grab;
+  outline-offset: -4px;
+}
+.dress:active {
+  cursor: grabbing;
+}
+.backup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  mix-blend-mode: multiply;
+  gap: 3vw;
+}
+.backup img {
+  height: 54%;
+}
+.studioTitle,
+.studioTools,
+.continue {
+  position: absolute;
+  z-index: 2;
+}
+.studioTitle {
+  opacity: var(--reveal, 1);
+  top: 6%;
+  left: var(--edge);
+  pointer-events: none;
+}
+.studioTitle h2 {
+  font-size: clamp(40px, 4.5vw, 86px);
+  margin: 8px 0;
+}
+.studioTools {
+  bottom: 4%;
+  left: var(--edge);
+  right: var(--edge);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.tones,
+.studioTools small {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.tones button {
+  height: 25px;
+  width: 25px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #35231044;
+  outline-offset: 3px;
+}
+.tones button[aria-pressed="true"] {
+  outline: 1px solid;
+}
+.studioTools .link {
+  justify-self: end;
+  grid-column: 3;
+}
+.continue {
+  display: none;
+}
+@media (min-width: 901px) {
+  #collection .grid:has(article:nth-child(10)) article:nth-last-child(-n + 2) {
+    grid-column: span 2;
+  }
+  #collection
+    .grid:has(article:nth-child(10))
+    article:nth-last-child(-n + 2)
+    .card
+    div {
+    aspect-ratio: 1.48;
+  }
+}
+@media (max-aspect-ratio: 13/10) {
+  .salon {
+    background-size: cover;
+  }
+}
+@media (max-width: 900px) {
+  .studioTools small {
+    font-size: 8px;
+    letter-spacing: 0.1em;
+  }
+  .studioTools .link {
+    font-size: 10px;
+  }
+  .tones {
+    gap: 10px;
+  }
+}
+@media (max-width: 719px) {
+  .studioTools {
+    display: flex;
+    flex-direction: column;
+    bottom: 4%;
+    gap: 14px;
+  }
+  .studioTitle {
+    text-align: center;
+    top: 6%;
+    width: 100%;
+    left: 0;
+  }
+  .studioTitle h2 {
+    font-size: 38px;
+  }
+  .studioTitle small {
+    font-size: 9px;
+  }
+  .tones {
+    gap: 16px;
+  }
+  .salon:after {
+    background: linear-gradient(
+      0deg,
+      #fff8eefa 0%,
+      #fff8ee96 15%,
+      transparent 25%,
+      transparent 75%,
+      #fff6e8b5
+    );
+  }
+  .backup img {
+    max-width: 45%;
+    height: auto;
+  }
+  .scroll {
+    display: flex;
+    bottom: 9%;
+    flex-direction: row;
+    gap: 4px;
+  }
+  .scroll svg {
+    height: 14px;
+  }
+  .scroll small {
+    font-size: 8px;
+  }
+  .caption {
+    bottom: 14.5svh;
+  }
+  .figure {
+    height: min(48svh, 104vw);
+    top: 41%;
+  }
+}
+@media (max-height: 540px) {
+  body {
+    --bar: 48px;
+  }
+  .caption {
+    left: 3vw;
+    bottom: 4vh;
+    width: auto;
+    text-align: left;
+  }
+  .caption h1 {
+    font-size: 22px;
+  }
+  .caption .link {
+    margin: 0;
+    font-size: 9px;
+  }
+  .season {
+    top: calc(var(--bar) + 2vh);
+  }
+  .figure {
+    height: 53svh;
+    top: 47%;
+  }
+  .scroll {
+    display: none;
+  }
+  .controls {
+    left: auto;
+    bottom: 3vh;
+  }
+  .studioTools small {
+    display: none;
+  }
+  .studioTitle h2 {
+    font-size: 28px;
+  }
+  .studioTools {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .tones button {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #atelier {
+    height: calc(100svh - var(--bar));
+  }
+}
+.tour,
+.pause {
+  font-size: 10px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  gap: 8px;
+  z-index: 40;
+}
+.tour svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.pause {
+  position: fixed;
+  right: 1.4vw;
+  top: calc(var(--bar) + 10px);
+  padding: 8px;
+  border-radius: 50%;
+  background: #fff9;
+}
+.pause svg {
+  width: 15px;
+  height: 15px;
+}
+body[data-playing] .tour {
+  visibility: hidden;
+}
+body[data-playing] #atelier {
+  height: 235svh;
+}
+@media (max-width: 719px) {
+  .tour {
+    font-size: 8px;
+  }
+  .tour svg {
+    width: 11px;
+  }
+  .studioTools small {
+    font-size: 8px;
+  }
+}
+.edits {
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.edits .link {
+  color: white;
+  gap: 10px;
+}
+@media (max-width: 719px) {
+  .edits .link {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .campaign {
+    background-image:
+      linear-gradient(0deg, #1f140cd6, transparent 67%), url("/campaign.webp");
+  }
+  .campaign h2 {
+    font-size: 56px;
+  }
+  .tour {
+    min-height: 32px;
+  }
+  .card img {
+    max-width: 100%;
+    object-fit: contain;
+  }
+  .tones button {
+    width: 28px;
+    height: 28px;
+  }
+  .studioTools {
+    gap: 13px;
+  }
+  .season {
+    top: calc(var(--bar) + 1.8vh);
+  }
+}
+@media (min-width: 720px) and (max-width: 1100px) {
+  footer {
+    gap: 14px;
+  }
+  footer button {
+    font-size: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .studioTitle h2 {
+    font-size: 32px;
+  }
+  .studioTools small {
+    letter-spacing: 0.05em;
+  }
+  .scroll {
+    bottom: 9.8svh;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  .salon {
+    background-size: cover;
+  }
+  .studioTitle h2 {
+    font-size: 4vw;
+  }
+}
+@media (max-height: 540px) {
+  .studioTools {
+    bottom: 2%;
+  }
+  .studioTitle {
+    top: 3%;
+  }
+  .studioTitle h2 {
+    font-size: 22px;
+  }
+  .studioTitle small {
+    font-size: 7px;
+  }
+  .studioTools .link {
+    font-size: 9px;
+  }
+}
+@media (max-height: 540px) and (max-width: 719px) {
+  .caption {
+    bottom: 3%;
+    left: 2%;
+  }
+  .caption h1 {
+    font-size: 18px;
+  }
+  .caption .link {
+    font-size: 8px;
+  }
+  .controls {
+    gap: 5px;
+  }
+  .count {
+    gap: 6px;
+  }
+  .count i {
+    width: 7vw;
+  }
+  .controls button {
+    width: 30px;
+  }
+}
+@media (max-width: 420px) and (max-height: 650px) {
+  .figure {
+    height: 40svh;
+  }
+  .scroll {
+    display: none;
+  }
+  .caption {
+    bottom: 14svh;
+  }
+}
+@media (min-width: 720px) {
+  .tour {
+    padding: 9px 0;
+  }
+}
+@media (max-width: 719px) {
+  .studioTitle {
+    top: 5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-playing] .stage .figure {
+    transition: none;
   }
 }

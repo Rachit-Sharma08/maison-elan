@@ -1,6 +1,9 @@
+import { runway as activate, step } from "./runway";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Play,
+  Pause,
   Heart,
   Search,
   ShoppingBag,
@@ -55,13 +58,39 @@ const looks = [
     "Merino wool",
     "Sharp notch lapels frame a close-cut jacket with a tapered trouser.",
   ],
+  [
+    "Lumière Slip",
+    "Champagne",
+    "Silk charmeuse",
+    "A clean bateau neckline opens into a fluid column of satin that skims the floor.",
+  ],
+  [
+    "Marine Trench",
+    "Navy",
+    "Waxed cotton",
+    "A double row of dark buttons, shoulder tabs and a buckled belt shape this storm coat.",
+  ],
+  [
+    "Nocturne Gown",
+    "Onyx",
+    "Silk crêpe",
+    "Diagonal draping falls from one shoulder to a split hem, finished with a soft gather at the hip.",
+  ],
+  [
+    "Sienna Blazer",
+    "Tobacco",
+    "Brushed wool",
+    "A lightly structured jacket cut with broad lapels and deep patch pockets.",
+  ],
 ].map(([name, color, fabric, desc], id) => ({
   id,
   name,
   color,
   fabric,
   desc,
-  price: [24900, 32900, 28900, 36500, 31500, 34800][id],
+  price: [24900, 32900, 28900, 36500, 31500, 34800, 26800, 29800, 35200, 28500][
+    id
+  ],
   gender: id % 2 ? "Men" : "Women",
   src: "./" + id + ".webp",
 }));
@@ -88,19 +117,21 @@ function App() {
     [bag, pack] = stored<Item[]>("elan.bag", []);
   const runway = useRef<HTMLElement>(null),
     dialog = useRef<HTMLDialogElement>(null),
-    swipe = useRef(0);
+    swipe = useRef([0, 0]);
   const p = looks[product],
     total = bag.reduce((s, b) => s + b.qty * looks[b.id].price, 0);
   function go(i: number) {
     window.scrollTo({
-      top: (((i + 6) % 6) * (runway.current!.offsetHeight - innerHeight)) / 5,
+      top: ((i + looks.length) % looks.length) * step(),
       behavior: smooth(),
     });
   }
   function jump(id: string, f = "All") {
     open("");
     filterBy(f);
-    document.getElementById(id)?.scrollIntoView({ behavior: smooth() });
+    requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({ behavior: smooth() }),
+    );
   }
   function detail(i: number) {
     view(i);
@@ -134,52 +165,7 @@ function App() {
     else quantity(i, 1);
     open("Shopping bag");
   }
-  useEffect(() => {
-    const el = runway.current!;
-    function update() {
-      const t = Math.min(
-        5,
-        Math.max(0, (5 * scrollY) / (el.offsetHeight - innerHeight)),
-      );
-      const n = Math.round(t);
-      set(n);
-      const v = matchMedia("(prefers-reduced-motion: reduce)").matches ? n : t;
-      el.querySelectorAll<HTMLElement>(".figure").forEach((a, i) => {
-        const d = ((i - v + 9) % 6) - 3,
-          u = Math.abs(d),
-          small = innerWidth < 720;
-        const s =
-          1 -
-          (small ? 0.61 : 0.51) * Math.min(1, u) -
-          0.175 * Math.max(0, u - 1);
-        const shift =
-          Math.sign(d) *
-          (Math.min(1, u) * (small ? 39 : 24) +
-            Math.max(0, u - 1) * (small ? 26 : 14));
-        a.style.transform =
-          "translate(-50%,-50%) translateX(" + shift + "vw) scale(" + s + ")";
-        a.style.opacity = String(Math.max(0, 1 - Math.max(0, u - 2)));
-        a.style.zIndex = String(Math.round(30 - u * 10));
-        a.style.pointerEvents = u > 2.5 ? "none" : "auto";
-      });
-    }
-    function key(e: KeyboardEvent) {
-      if (dialog.current?.open || scrollY > el.offsetHeight - innerHeight + 10)
-        return;
-      const i = Math.round((scrollY * 5) / (el.offsetHeight - innerHeight));
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft")
-        go(i + (e.key === "ArrowLeft" ? -1 : 1));
-    }
-    update();
-    window.addEventListener("scroll", update);
-    window.addEventListener("resize", update);
-    window.addEventListener("keydown", key);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      window.removeEventListener("keydown", key);
-    };
-  }, []);
+  useEffect(() => activate(runway.current!, set), []);
   useEffect(() => {
     const d = dialog.current!;
     if (panel) {
@@ -207,15 +193,83 @@ function App() {
   const results = looks.filter((l) =>
     panel === "Wishlist"
       ? saved.includes(l.id)
-      : [l.name, l.gender, l.color, l.fabric]
-          .join(" ")
-          .toLowerCase()
-          .includes(q.toLowerCase().trim()),
+      : q.trim().toLowerCase() === "men"
+        ? l.gender === "Men"
+        : [l.name, l.gender, l.color, l.fabric]
+            .join(" ")
+            .toLowerCase()
+            .includes(q.toLowerCase().trim()),
   );
+  const [playing, play] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const body = document.body;
+    body.dataset.playing = "true";
+    filterBy("All");
+    const stop = () => play(false);
+    const ctrl = new AbortController();
+    for (const event of ["wheel", "pointerdown", "keydown", "touchstart"])
+      window.addEventListener(event, stop, {
+        capture: true,
+        passive: true,
+        signal: ctrl.signal,
+      });
+    const start = performance.now();
+    const ease = (n: number) => {
+      n = Math.min(1, Math.max(0, n));
+      return n * n * (3 - 2 * n);
+    };
+    let frame = 0;
+    function run(now: number) {
+      const t = (now - start) / 1000;
+      const a = document.getElementById("atelier")!,
+        h = document.querySelector("header")!.offsetHeight;
+      const end = (looks.length - 1) * step(),
+        entry = a.offsetTop - h,
+        exit =
+          a.offsetTop +
+          a.offsetHeight -
+          (document.querySelector<HTMLElement>(".salon")?.offsetHeight ??
+            innerHeight - h) -
+          h;
+      let y = 0;
+      if (t < 14) {
+        const phase = t / 1.5;
+        y = Math.min(
+          end,
+          (Math.floor(phase) + ease(((phase % 1) - 0.33) / 0.67)) * step(),
+        );
+      } else if (t < 16) y = end + (entry - end) * ease((t - 14) / 2);
+      else if (t < 23) y = entry + (exit - entry) * ease((t - 16.65) / 6.35);
+      else
+        y =
+          exit +
+          (document.getElementById("collection")!.offsetTop - h - exit) *
+            ease((t - 23) / 2);
+      window.scrollTo({ top: y, behavior: "instant" });
+      if (t < 25) frame = requestAnimationFrame(run);
+      else stop();
+    }
+    frame = requestAnimationFrame(run);
+    return () => {
+      ctrl.abort();
+      cancelAnimationFrame(frame);
+      delete body.dataset.playing;
+    };
+  }, [playing]);
   const active = looks[current];
   return (
     <>
       <header>
+        {playing && (
+          <button
+            className="pause"
+            aria-label="Stop runway"
+            onClick={() => play(false)}
+          >
+            <Pause />
+          </button>
+        )}
         <nav>
           <button aria-label="Menu" onClick={() => open("Menu")}>
             <Menu />
@@ -259,15 +313,31 @@ function App() {
         <section id="runway" ref={runway}>
           <div
             className="stage"
-            onTouchStart={(e) => (swipe.current = e.touches[0].clientX)}
+            onTouchStart={(e) =>
+              (swipe.current = [e.touches[0].clientX, e.touches[0].clientY])
+            }
             onTouchEnd={(e) => {
-              let dx = swipe.current - e.changedTouches[0].clientX;
-              if (Math.abs(dx) > 55) go(current + Math.sign(dx));
+              let dx = swipe.current[0] - e.changedTouches[0].clientX;
+              if (
+                Math.abs(dx) > 45 &&
+                Math.abs(dx) >
+                  Math.abs(swipe.current[1] - e.changedTouches[0].clientY)
+              )
+                go(current + Math.sign(dx));
             }}
           >
             <div className="season">
               <small>Autumn / Winter 26</small>
-              <small>Ready-to-wear</small>
+              <button
+                className="tour"
+                onClick={() => {
+                  open("");
+                  play(true);
+                }}
+              >
+                <Play size={14} />
+                Play runway
+              </button>
             </div>
             {looks.map((l) => (
               <button
@@ -279,7 +349,7 @@ function App() {
                 <img draggable={false} src={l.src} alt="" />
               </button>
             ))}
-            <div className="caption" key={current}>
+            <div className="caption" key={current} aria-live="polite">
               <small>
                 Look {num(current)} &nbsp; / &nbsp; {active.gender}
               </small>
@@ -288,8 +358,8 @@ function App() {
                 Shop the look <ArrowRight />
               </button>
             </div>
-            <button className="scroll" onClick={() => jump("collection")}>
-              <ArrowDown /> <small>Collection</small>
+            <button className="scroll" onClick={() => jump("atelier")}>
+              <ArrowDown /> <small>Explore atelier</small>
             </button>
             <div className="controls">
               <button
@@ -301,15 +371,28 @@ function App() {
               <div className="count">
                 {num(current)}{" "}
                 <i>
-                  <b style={{ width: ((current + 1) / 6) * 100 + "%" }} />
+                  <b
+                    style={{
+                      width: ((current + 1) / looks.length) * 100 + "%",
+                    }}
+                  />
                 </i>{" "}
-                06
+                {looks.length}
               </div>
               <button aria-label="Next look" onClick={() => go(current + 1)}>
                 <ArrowRight />
               </button>
             </div>
           </div>
+        </section>
+        <section id="atelier">
+          <Suspense fallback={<small>Opening studio...</small>}>
+            <Dress
+              playing={playing}
+              show={detail}
+              shop={() => jump("collection")}
+            />
+          </Suspense>
         </section>
         <section id="collection">
           <small>Fall tailoring &nbsp; / &nbsp; AW 26</small>
@@ -327,26 +410,6 @@ function App() {
           </div>
           {list(looks.filter((l) => filter === "All" || l.gender === filter))}
         </section>
-        <section id="atelier">
-          <div>
-            <small>Atelier &nbsp; / &nbsp; Study 01</small>
-            <h2>
-              Garnet
-              <br />
-              <em>in motion</em>
-            </h2>
-            <p>
-              Follow the folds of a silk silhouette, from the gilded waist to
-              the sweep of the hem.
-            </p>
-            <button className="link" onClick={() => detail(2)}>
-              Shop the dress <ArrowRight />
-            </button>
-          </div>
-          <Suspense fallback={<small>Opening studio…</small>}>
-            <Dress />
-          </Suspense>
-        </section>
         <section className="campaign">
           <small>Maison Élan &nbsp; / &nbsp; Campaign 26</small>
           <h2>
@@ -354,15 +417,24 @@ function App() {
             <br />
             <em>late light</em>
           </h2>
-          <button className="link" onClick={() => go(0)}>
-            Return to runway <ArrowRight />
-          </button>
+          <nav className="edits">
+            <button
+              className="link"
+              onClick={() => jump("collection", "Women")}
+            >
+              Shop women <ArrowRight />
+            </button>
+            <button className="link" onClick={() => jump("collection", "Men")}>
+              Shop men <ArrowRight />
+            </button>
+          </nav>
         </section>
       </main>
       <footer>
         <span className="logo">MAISON ÉLAN</span>
         <button onClick={() => open("Size guide")}>Size guide</button>
         <button onClick={() => open("About")}>The house</button>
+        <button onClick={() => go(0)}>Back to runway ↑</button>
         <small>© 2026</small>
       </footer>
       <dialog
@@ -429,9 +501,9 @@ function App() {
             <button className="buy" disabled={!size} onClick={add}>
               {size ? "Add to bag" : "Select a size"}
             </button>
-            {product === 2 && (
+            {[2, 5, 6, 8, 9].includes(product) && (
               <button className="link" onClick={() => jump("atelier")}>
-                View 3D study <ArrowRight />
+                Enter the 3D atelier <ArrowRight />
               </button>
             )}
           </>
@@ -523,7 +595,7 @@ function App() {
             <h3>Maison Élan</h3>
             <p>
               A digital fashion study in movement, tailoring and light. Explore
-              six looks and an interactive sculpture in silk.
+              ten looks and two interactive garment studies.
             </p>
           </>
         )}
