@@ -1,0 +1,611 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  --paper: #f7f5ef;
+  --ink: #221e19;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    500 14px Manrope,
+    sans-serif;
+  --edge: 4vw;
+  --bar: 78px;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+button,
+summary {
+  cursor: pointer;
+}
+button,
+nav,
+.top,
+.controls,
+.count,
+.filters,
+.sizes,
+.row,
+footer,
+header,
+.season {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+button {
+  justify-content: center;
+  transition: opacity 0.25s;
+}
+button:hover {
+  opacity: 0.68;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.45;
+}
+small,
+nav button,
+.link,
+.filters button,
+.buy,
+footer button {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+small {
+  letter-spacing: 0.19em;
+  font-size: 10px;
+}
+header,
+footer,
+.season,
+.top {
+  justify-content: space-between;
+}
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  background: var(--paper);
+  height: var(--bar);
+  padding: 0 var(--edge);
+  border-bottom: 1px solid #42321c24;
+}
+nav {
+  gap: 2.1vw;
+}
+.logo,
+h1,
+h2,
+h3,
+.menu button {
+  font:
+    400 2.25vw/1.1 "Bodoni Moda",
+    serif;
+  letter-spacing: -0.05em;
+}
+.logo {
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+}
+header .logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+nav button:last-child {
+  gap: 6px;
+}
+#runway {
+  height: 350vh;
+}
+.stage {
+  height: 100svh;
+  position: sticky;
+  top: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    #fffdf8 0,
+    #f7f5ef 45%,
+    #eeeae1 78%,
+    #f4f0e9 100%
+  );
+}
+.stage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 52%, #d8d1bf48 59%, #fff5 65%, #fff2);
+  pointer-events: none;
+}
+.season {
+  position: absolute;
+  inset: calc(var(--bar) + 5vh) var(--edge) auto;
+}
+.figure {
+  position: absolute;
+  left: 50%;
+  top: calc(46% + var(--bar) / 2);
+  height: min(70svh, 55vw, calc(100svh - var(--bar) - 110px));
+  mix-blend-mode: multiply;
+  will-change: transform;
+  transform-origin: center;
+  touch-action: pan-y;
+}
+.figure img,
+.photo img,
+.card img,
+.dress img {
+  height: 100%;
+  width: auto;
+  display: block;
+  user-select: none;
+  mask-image: linear-gradient(to bottom, black 97%, transparent 100%);
+}
+.figure:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 17%;
+  width: 95%;
+  height: 3%;
+  border-radius: 50%;
+  background: #50392044;
+  filter: blur(7px);
+  transform: skew(-50deg);
+}
+.figure:hover {
+  opacity: 1;
+}
+.caption,
+.controls,
+.scroll {
+  position: absolute;
+  bottom: 6vh;
+  z-index: 38;
+}
+.caption {
+  left: var(--edge);
+  animation: enter 0.42s ease-out;
+}
+.caption small {
+  color: #756550;
+}
+h1 {
+  font-size: clamp(31px, 3.6vw, 78px);
+  margin: 12px 0 20px;
+}
+.link {
+  border-bottom: 1px solid;
+  padding: 0 0 6px;
+  gap: 22px;
+}
+.link svg {
+  width: 18px;
+  height: 16px;
+}
+.controls {
+  right: var(--edge);
+  gap: 20px;
+}
+.controls button {
+  width: 46px;
+  aspect-ratio: 1;
+  border: 1px solid #30261966;
+  border-radius: 50%;
+}
+.count {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+.count i {
+  height: 1px;
+  background: #29242033;
+  width: 7vw;
+}
+.count b {
+  display: block;
+  height: 100%;
+  background: #292420;
+  transition: width 0.25s;
+}
+.scroll {
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+  flex-direction: column;
+  gap: 5px;
+}
+.scroll svg {
+  animation: drift 2s infinite;
+}
+.scroll small {
+  font-size: 9px;
+}
+section {
+  scroll-margin-top: var(--bar);
+}
+#runway {
+  scroll-margin-top: 0;
+}
+#collection {
+  text-align: center;
+  padding: 7vw var(--edge);
+}
+h2 {
+  font-size: clamp(46px, 6vw, 118px);
+  margin: 20px 0 30px;
+}
+.filters {
+  justify-content: center;
+  margin-bottom: 38px;
+  gap: 32px;
+}
+.filters button {
+  padding-bottom: 7px;
+  border-bottom: 1px solid transparent;
+}
+.filters [aria-pressed="true"] {
+  border-color: currentColor;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 44px 1.5vw;
+}
+article,
+.photo {
+  position: relative;
+  min-width: 0;
+}
+.card {
+  width: 100%;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+.card:hover {
+  opacity: 1;
+}
+.card div,
+.photo {
+  background: #eae7df;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  aspect-ratio: 4/5;
+  margin-bottom: 8px;
+}
+.card img,
+.photo img,
+.row img,
+.dress img {
+  mix-blend-mode: multiply;
+  height: 90%;
+  transition: transform 0.8s;
+}
+.card:hover img {
+  transform: scale(1.07);
+}
+.card span {
+  font-size: 15px;
+}
+.heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 9px;
+}
+.heart svg {
+  width: 18px;
+}
+#atelier,
+.campaign {
+  min-height: 88svh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 5vh 8vw;
+  background: linear-gradient(118deg, #c6b7a5, #f1eadb 44%, #b59c7d);
+}
+#atelier > div:first-child {
+  width: 44%;
+}
+p {
+  line-height: 1.75;
+  max-width: 38ch;
+  color: #554d42;
+  margin: 16px 0 26px;
+}
+.dress {
+  position: relative;
+  width: 56%;
+  height: 78svh;
+  touch-action: pan-y;
+  cursor: grab;
+  isolation: isolate;
+}
+.dress:before,
+.dress:after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  inset: 0 10% 12%;
+  border-radius: 50vw 50vw 0 0;
+  background: linear-gradient(120deg, #a18869, #f5e6cf 60%, #b29b79);
+  box-shadow: inset 4px 2px 18px #54330e55;
+}
+.dress:after {
+  inset: 83% 3% 6%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse, #54302099, transparent 51%),
+    linear-gradient(120deg, #eee1cd, #cfbba1);
+  box-shadow:
+    0 4px #a98b59,
+    0 14px #af9a80,
+    0 26px 23px #503e3055;
+}
+.dress small {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.dress img {
+  margin: auto;
+}
+.campaign {
+  background:
+    linear-gradient(90deg, #0005, transparent),
+    url("/campaign.webp") 50% 50% / cover;
+  color: white;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  min-height: 68svh;
+}
+footer {
+  padding: 5vw var(--edge);
+  gap: 32px;
+}
+footer .logo {
+  margin-right: auto;
+}
+dialog {
+  position: fixed;
+  margin: 0 0 0 auto;
+  inset: 0;
+  padding: 0 28px 40px;
+  border: 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(100%, 490px);
+  max-width: none;
+  color: inherit;
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  animation: enter 0.3s;
+}
+dialog::backdrop {
+  background: #19140f66;
+  backdrop-filter: blur(4px);
+}
+.top {
+  height: 68px;
+  border-bottom: 1px solid #23180833;
+  position: sticky;
+  top: 0;
+  background: inherit;
+  z-index: 5;
+  margin-bottom: 22px;
+}
+.photo {
+  height: 42svh;
+  aspect-ratio: auto;
+}
+h3 {
+  font-size: 34px;
+  margin: 22px 0 12px;
+}
+.sizes button {
+  border: 1px solid #493b2955;
+  padding: 12px;
+  flex: 1;
+}
+.sizes [aria-pressed="true"],
+.buy {
+  background: var(--ink);
+  color: white;
+}
+.buy {
+  width: 100%;
+  padding: 18px;
+  margin: 20px 0;
+}
+.buy:disabled {
+  opacity: 0.5;
+}
+details {
+  margin-top: 20px;
+}
+dialog .grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 12px;
+}
+dialog .heart {
+  top: 0;
+  right: 0;
+}
+input {
+  border-bottom: 1px solid;
+  width: 100%;
+  padding: 14px 0;
+  margin-bottom: 22px;
+}
+.menu button {
+  font-size: 40px;
+  margin-top: 25px;
+}
+.row {
+  border-bottom: 1px solid #2222;
+  padding: 16px 0;
+  gap: 25px;
+}
+.row img {
+  height: 140px;
+}
+.row p {
+  margin: 6px 0 14px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes drift {
+  50% {
+    translate: 0 4px;
+  }
+}
+@media (max-width: 900px) {
+  nav button:not(:first-child):not([aria-label]) {
+    display: none;
+  }
+  .logo {
+    font-size: 25px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 719px) {
+  body {
+    --bar: 60px;
+    --edge: 5vw;
+  }
+  .logo {
+    font-size: clamp(16px, 5vw, 25px);
+  }
+  nav {
+    gap: 12px;
+  }
+  header nav:last-child button:first-child {
+    position: absolute;
+    left: 14vw;
+  }
+  header nav:last-child button {
+    font-size: 0;
+    gap: 0;
+  }
+  header svg {
+    width: 18px;
+  }
+  .figure {
+    height: min(51svh, 104vw);
+    top: 42%;
+  }
+  .season {
+    top: calc(var(--bar) + 3vh);
+  }
+  .season small {
+    font-size: 8px;
+  }
+  .caption {
+    bottom: 13svh;
+    left: 0;
+    width: 100%;
+    text-align: center;
+  }
+  .caption .link {
+    margin: auto;
+  }
+  h1 {
+    margin: 6px 0 12px;
+    font-size: clamp(27px, 7.8vw, 42px);
+  }
+  .controls {
+    bottom: 3svh;
+    right: 5%;
+    left: 5%;
+    justify-content: space-between;
+  }
+  .controls button {
+    width: 37px;
+  }
+  .count i {
+    width: 24vw;
+  }
+  .scroll {
+    display: none;
+  }
+  #collection {
+    padding-block: 65px;
+  }
+  .grid {
+    gap: 28px 10px;
+  }
+  .card span {
+    font-size: 13px;
+  }
+  .heart {
+    top: 0;
+    right: 0;
+  }
+  .heart svg {
+    width: 15px;
+  }
+  #atelier {
+    flex-direction: column;
+    padding: 55px 5vw;
+  }
+  #atelier > div:first-child {
+    width: 100%;
+  }
+  .dress {
+    width: 100%;
+    height: 57svh;
+    margin-top: 30px;
+  }
+  .dress small {
+    font-size: 8px;
+  }
+  .campaign {
+    background-position: 66% center;
+    justify-content: end;
+  }
+  footer {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  footer .logo {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
