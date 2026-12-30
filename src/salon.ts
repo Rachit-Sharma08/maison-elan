@@ -28,6 +28,8 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
   const ease = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
   let frame = 0,
     active = -1;
+  let started = -Infinity,
+    direction = 1;
   let current = 0,
     previousTime = 0;
   function paint(now = performance.now()) {
@@ -68,6 +70,17 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
     const travel = animate ? Math.sin(Math.PI * t) ** 2 : 0;
     const next = Math.round(t);
     if (active !== next) {
+      // Trigger once per selection, in either direction. A paused scroll
+      // cannot leave a half-finished fabric frame over the product.
+      if (
+        animate &&
+        active >= 0 &&
+        block.getBoundingClientRect().bottom > 0 &&
+        block.getBoundingClientRect().top < innerHeight
+      ) {
+        started = now;
+        direction = Math.sign(next - active);
+      }
       active = next;
       select(next);
     }
@@ -85,10 +98,10 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
         )
       : 0;
     const intro = animate ? 1 - ease((t - 1.6) / 0.63) : 0;
-    const reveal = ease((t - 1.51) / 0.56);
-    const burst =
-      exit > 0 ? clamp((exit - 0.015) / 0.68) : clamp((t - 1) / 1.15);
-    flight?.draw(burst, w, h);
+    const elapsed = now - started;
+    const running = animate && elapsed >= 0 && elapsed < 640 && exit === 0;
+    if (running) schedule();
+    flight?.draw(running ? 0.08 + (0.92 * elapsed) / 640 : 0, w, h, direction);
     deck.style.transform =
       "scaleX(" +
       (1 - 0.38 * intro - 0.42 * exit) +
@@ -97,19 +110,19 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
       ")";
     block.style.setProperty("--reveal", String(1 - ease(exit * 3)));
     cards.forEach((card, i) => {
-      if (animate && t < 1.6 && i < 2) {
+      if (animate && t < 1.65 && i < 2) {
         const departure = ease((t - 0.25) / 1.34);
         const drift = ease(t / 1.02);
         const start = narrow ? (i ? 22 : -19) : i ? 16 : -6;
         const x =
           start -
           (i ? start : 12) * drift -
-          (i ? 72 * ease((t - 1) / 0.58) : 64 * departure ** 2);
+          (i ? 72 * ease((t - 1.1) / 0.62) : 64 * departure ** 2);
         const y = (i ? -9 : 0) - Math.sin(departure * Math.PI) * 7;
         card.hidden = false;
         card.style.transform = `translate3d(calc(-50% + ${x}vw), ${y}%,0) rotate(${-departure * 11}deg) scale(${(i ? 0.89 : 1.06) + 0.22 * departure})`;
         card.style.setProperty("--turn", -12 - 23 * departure + "deg");
-        card.style.opacity = String(1 - ease((t - 1.3) / 0.29));
+        card.style.opacity = String(1 - ease((t - 1.29) / 0.36));
         card.style.zIndex = String(35 + i);
         card.tabIndex = i === next ? 0 : -1;
         return;
@@ -117,14 +130,14 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
       const d = ((i - t + ids.length * 1.5) % ids.length) - ids.length / 2;
       const u = Math.abs(d),
         outer = narrow ? 1 : 2;
-      card.hidden = u >= outer + 0.6 || (animate && reveal === 0);
+      card.hidden = u >= outer + 0.6 || (animate && t <= 1.16);
       if (card.hidden) return;
       // Project a circular rail onto the marble stage.
       const theta = (d * Math.PI * 2) / ids.length;
       const shift = Math.sin(theta) * (narrow ? 63 : 41);
       const depth = (1 - Math.cos(theta)) * (narrow ? 2.2 : 1);
       const entrance = animate
-        ? ease((t - 1.62 - 0.045 * Math.min(2, Math.abs(i - 2))) / 0.38)
+        ? ease((t - 1.16 - 0.12 * Math.min(2, Math.abs(i - 2))) / 0.59)
         : 1;
       const leave = ease(exit * 2.85);
       const scale =

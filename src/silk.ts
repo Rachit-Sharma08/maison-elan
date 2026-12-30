@@ -50,7 +50,7 @@ export function silks(el: HTMLDivElement) {
   const scene = new Scene(),
     camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 30);
   camera.position.z = 12;
-  const geo = new PlaneGeometry(1, 1, 38, 32);
+  const geo = new PlaneGeometry(1, 1, 28, 24);
   const cloths = [
     "#152f49",
     "#813126",
@@ -79,19 +79,21 @@ export function silks(el: HTMLDivElement) {
     scene.add(mesh);
     return mesh;
   });
+  void gl.compileAsync(scene, camera).catch(() => {});
   gl.domElement.className = "silkFlight";
   gl.domElement.setAttribute("aria-hidden", "true");
+  gl.domElement.hidden = true;
   el.appendChild(gl.domElement);
   let width = 0,
     height = 0;
   return {
-    draw(progress: number, w: number, h: number) {
+    draw(progress: number, w: number, h: number, direction: number) {
       gl.domElement.hidden = progress <= 0 || progress >= 1;
       if (gl.domElement.hidden) return;
       if (width !== w || height !== h) {
         width = w;
         height = h;
-        const ratio = Math.min(1, devicePixelRatio, 1050 / w);
+        const ratio = Math.min(1, devicePixelRatio, 820 / w);
         gl.setSize(w * ratio, h * ratio, false);
         camera.left = -w / 2;
         camera.right = w / 2;
@@ -100,15 +102,15 @@ export function silks(el: HTMLDivElement) {
         camera.updateProjectionMatrix();
       }
       cloths.forEach((m, i) => {
-        const side = i % 2 === 0 ? 1 : -1;
-        const f = progress * 1.65 - i * 0.095;
+        const side = direction * (i % 2 === 0 ? 1 : -1);
+        const f = progress * 1.56 - i * 0.07;
         m.visible = f > 0 && f < 1;
         if (!m.visible) return;
         const travel = f * f;
-        const size = Math.min(w * 0.36, h * 0.52) * (0.19 + travel * 1.35);
+        const size = Math.min(w * 0.36, h * 0.52) * (0.25 + travel * 1.12);
         m.scale.setScalar(size);
         m.position.set(
-          side * w * (0.055 + travel * 0.63),
+          side * w * (0.14 + travel * 0.48),
           h *
             ((i % 4 < 2 ? -0.13 : 0.13) * (0.55 + 1.7 * f) +
               0.048 * Math.sin(i * 3.7 + f * 5) -
@@ -122,7 +124,7 @@ export function silks(el: HTMLDivElement) {
         );
         m.material.uniforms.phase.value = i * 2.3 + f * 4.7;
         m.material.uniforms.alpha.value = Math.min(
-          1,
+          0.91,
           f * 6,
           (1 - f) * 7,
           (1 - progress) * 9,
