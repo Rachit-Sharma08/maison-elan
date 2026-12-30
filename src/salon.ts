@@ -6,7 +6,9 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
   const cards = Array.from(el.querySelectorAll("button"));
   let frame = 0,
     active = -1;
-  function paint() {
+  let current = 0,
+    previousTime = 0;
+  function paint(now = performance.now()) {
     frame = 0;
     const last = ids.length - 1;
     const pos = Math.max(
@@ -17,11 +19,31 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
           Math.max(1, section.offsetHeight - block.offsetHeight),
       ),
     );
-    const fraction = Math.max(0, Math.min(1, ((pos % 1) - 0.09) / 0.82));
-    const t =
-      motion() || document.body.hasAttribute("data-playing")
-        ? Math.floor(pos) + fraction * fraction * (3 - 2 * fraction)
-        : Math.round(pos);
+    const playing = document.body.hasAttribute("data-playing");
+    const animate = motion() || playing;
+    // Ease through each centre without a dead zone. Use elapsed time so
+    // mouse notches and trackpad input settle consistently across refresh rates.
+    const target = animate
+      ? pos - 0.085 * Math.sin(pos * 2 * Math.PI)
+      : Math.round(pos);
+    const dt = previousTime ? Math.min(50, now - previousTime) : 16;
+    previousTime = now;
+    if (
+      !animate ||
+      active < 0 ||
+      (pos === 0 && scrollY < section.offsetTop - innerHeight)
+    )
+      current = target;
+    const delta = target - current;
+    if (Math.abs(delta) > 0.0004) {
+      current += delta * (1 - Math.exp(-dt / (playing ? 56 : 85)));
+      schedule();
+    } else {
+      current = target;
+      previousTime = 0;
+    }
+    const t = current;
+    const travel = animate ? Math.sin(Math.PI * t) ** 2 : 0;
     const next = Math.round(t);
     if (active !== next) {
       active = next;
@@ -39,9 +61,12 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
       const shift = Math.sin(theta) * (narrow ? 63 : 41);
       const depth = (1 - Math.cos(theta)) * (narrow ? 2.2 : 1);
       const scale = 1 / (1 + 1.65 * depth);
-      card.style.transform = `translateX(-50%) translate(${shift}vw,${-depth * 21}%) scale(${scale})`;
+      const rise = travel * (1.7 + Math.cos(theta) * 1.2);
+      const tilt = travel * Math.sin(theta) * 3.5;
+      card.style.transform = `translate3d(calc(-50% + ${shift}vw),${-depth * 21 - rise}%,0) scale(${scale}) rotate(${tilt}deg)`;
       card.style.setProperty("--turn", -Math.sin(theta) * 26 + "deg");
-      card.style.opacity = String(Math.min(1, 1 - (u - outer) / 0.6));
+      const fade = Math.min(1, 1 - (u - outer) / 0.6);
+      card.style.opacity = String(fade * fade * (3 - 2 * fade));
       card.style.zIndex = String(Math.round(40 - 10 * u));
       card.tabIndex = i === next ? 0 : -1;
     });
