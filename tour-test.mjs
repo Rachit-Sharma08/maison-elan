@@ -34,10 +34,10 @@ try {
     if (width === 1280) {
       await p.mouse.move(645, 350);
       await p.mouse.wheel(0, 100);
-      await p.waitForTimeout(600);
+      await p.waitForSelector('h1:has-text("Riviera")', { timeout: 5000 });
       assert.match(await p.locator("h1").innerText(), /Riviera/);
       await p.mouse.wheel(0, -100);
-      await p.waitForTimeout(600);
+      await p.waitForSelector('h1:has-text("Belted")', { timeout: 5000 });
       assert.match(await p.locator("h1").innerText(), /Belted/);
     } else {
       const cdp = await p.context().newCDPSession(p);
