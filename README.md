@@ -1,6 +1,6 @@
 # Maison Élan
 
-[Open the runway](https://maison-elan-theta.vercel.app/)
+[Open the runway](https://maison-elan-six.vercel.app/)
 
 An interactive autumn/winter fashion collection. Scroll through 17 looks, browse complete outfits in The Salon and try a checkout with no payments or customer data.
 
@@ -11,6 +11,10 @@ An interactive autumn/winter fashion collection. Scroll through 17 looks, browse
 Select **Play runway** at the top right. The 33-second tour moves through the collection, transitions to the marble salon and ends at the shop. Scroll, touch or press a key to take control. Select **Indian wear** to jump to the sari, anarkali, lehenga and salwar kameez. In The Salon, choose a vintage edit and use the arrows or scroll to change garments. Swipe to change looks or tap the centre model for product details.
 
 ![The atelier](atelier.webp)
+
+## Deployment
+
+Push to `main` to deploy through the connected GitHub repository to the personal Vercel project [maison-elan](https://vercel.com/rachitsharma9990888-4448/maison-elan). Use only that team for this project.
 
 ## Run locally
 

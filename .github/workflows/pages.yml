@@ -1,7 +1,5 @@
 name: Publish Maison Élan
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,5 +29,3 @@ jobs:
     steps:
       - id: publish
         uses: actions/deploy-pages@v4
-
-
