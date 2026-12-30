@@ -475,7 +475,7 @@ function App() {
         <section id="atelier">
           <Suspense fallback={<small>Opening studio...</small>}>
             <Dress
-              playing={playing}
+              looks={looks}
               show={detail}
               shop={() => jump("collection")}
             />
@@ -604,7 +604,7 @@ function App() {
                   requestAnimationFrame(() => visit(ids.indexOf(product)));
                 }}
               >
-                Enter the 3D atelier <ArrowRight />
+                View in The Salon <ArrowRight />
               </button>
             )}
           </>
@@ -696,7 +696,7 @@ function App() {
             <h3>Maison Élan</h3>
             <p>
               A digital fashion study in movement, tailoring and light. Explore
-              twenty-three looks and eleven interactive garment studies.
+              twenty-three looks and eleven looks in The Salon.
             </p>
           </>
         )}

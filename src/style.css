@@ -1027,3 +1027,73 @@ body[data-playing] #atelier {
     font-size: 10px;
   }
 }
+
+.dress {
+  isolation: isolate;
+}
+.plinth {
+  position: absolute;
+  bottom: 9%;
+  width: 94%;
+  left: 3%;
+  height: 25%;
+  border-radius: 50%;
+  background:
+    linear-gradient(#fff9eb91, #fffaf5e0),
+    url("/stone.webp") center/cover;
+  box-shadow:
+    inset 0 1px 3px #fff,
+    0 2px #ae8244,
+    0 4px #ffdfae,
+    0 8px #c0a88a,
+    0 12px 18px #42290e55;
+}
+.portrait {
+  position: absolute;
+  bottom: 16%;
+  height: min(73%, 45vw);
+  left: 50%;
+  transform-origin: bottom center;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.portrait:active {
+  cursor: grabbing;
+}
+.portrait:before {
+  position: absolute;
+  content: "";
+  bottom: -1%;
+  left: -6%;
+  width: 112%;
+  height: 7%;
+  background: radial-gradient(ellipse, #3e261d70, transparent 65%);
+}
+.portrait canvas,
+.dress .portrait img {
+  position: relative;
+  width: auto;
+  height: 100%;
+  pointer-events: none;
+  mask-image: none;
+}
+.portrait[hidden],
+.dress .portrait img[hidden] {
+  display: none;
+}
+.salon:after {
+  z-index: 1;
+}
+@media (max-aspect-ratio: 115/100), (max-width: 719px) {
+  .portrait {
+    bottom: 21%;
+    height: min(55%, 106vw);
+  }
+  .plinth {
+    bottom: 16%;
+    height: 18%;
+    width: 130%;
+    left: -15%;
+  }
+}

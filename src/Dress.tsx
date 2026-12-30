@@ -1,82 +1,50 @@
 import { useEffect, useState, useRef } from "react";
 import { ChevronDown, ArrowRight, ArrowLeft } from "lucide-react";
-import { createSalon, pieces } from "./salon";
-import { visit } from "./runway";
+import { arrange, portrait } from "./salon";
+import { visit, ids } from "./runway";
 export default function Dress({
+  looks,
   show,
   shop,
-  playing,
 }: {
+  looks: { id: number; name: string; src: string }[];
   show: (id: number) => void;
   shop: () => void;
-  playing: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [index, set] = useState(0),
-    [status, state] = useState("waiting");
-  const studio = useRef<ReturnType<typeof createSalon> | null>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    const observer = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        observer.disconnect();
-        try {
-          studio.current = createSalon(
-            set,
-            visit,
-            el,
-            () => state("error"),
-            () => state("ready"),
-          );
-        } catch {
-          state("error");
-        }
-      },
-      { rootMargin: "1550px" },
-    );
-    observer.observe(el);
-    return () => {
-      observer.disconnect();
-      studio.current?.dispose();
-    };
-  }, []);
-  useEffect(() => {
-    if (playing) studio.current?.reset();
-  }, [playing]);
-  useEffect(() => {
-    if (status !== "error") return;
-    const update = () => {
-      const b = ref.current!.parentElement!;
-      set(
-        Math.round(
-          ((pieces.length - 1) * b.offsetTop) /
-            (b.parentElement!.offsetHeight - b.offsetHeight),
-        ),
-      );
-    };
-    update();
-    window.addEventListener("scroll", update);
-    return () => window.removeEventListener("scroll", update);
-  }, [status]);
-  const p = pieces[index];
+  const [index, set] = useState(0);
+  useEffect(() => arrange(ref.current!, set), []);
+  const p = looks[ids[index]];
+  const step = (delta: number) =>
+    visit((index + delta + ids.length) % ids.length);
   return (
     <div className="salon">
       <div
         className="dress"
         ref={ref}
-        tabIndex={0}
-        aria-label="Drag or use arrow keys to rotate the garment"
-      />
-      {status !== "ready" && (
-        <div className="backup">
-          {status === "error" ? (
-            <img src={"./" + p.id + ".webp"} alt={p.label} />
-          ) : (
-            <small>Opening the atelier…</small>
-          )}
-        </div>
-      )}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") step(1);
+          if (e.key === "ArrowLeft") step(-1);
+        }}
+      >
+        <div className="plinth" />
+        {ids.map((id, i) => (
+          <button
+            key={id}
+            className="portrait"
+            aria-label={looks[id].name}
+            onClick={() => (i === index ? show(id) : visit(i))}
+          >
+            <img
+              alt=""
+              src={looks[id].src}
+              draggable={false}
+              onLoad={(e) => portrait(e.currentTarget)}
+            />
+            <canvas hidden />
+          </button>
+        ))}
+      </div>
       <div className="studioTitle">
         <small>Maison Élan / Atelier</small>
         <h2>The Salon</h2>
@@ -98,21 +66,20 @@ export default function Dress({
         <div className="piece">
           <button
             aria-label="Previous garment"
-            onClick={() => visit((index + pieces.length - 1) % pieces.length)}
+            onClick={() => visit((index + ids.length - 1) % ids.length)}
           >
             <ArrowLeft />
           </button>
-          <button onClick={() => show(p.id)}>{p.label}</button>
+          <button onClick={() => show(p.id)}>{p.name}</button>
           <button
             aria-label="Next garment"
-            onClick={() => visit((index + 1) % pieces.length)}
+            onClick={() => visit((index + 1) % ids.length)}
           >
             <ArrowRight />
           </button>
         </div>
         <small>
-          {index + 1} / {pieces.length}{" "}
-          {status === "ready" && " · Drag to rotate · Double tap to zoom"}
+          {index + 1} / {ids.length} · Swipe or scroll
         </small>
         <button className="link" onClick={() => show(p.id)}>
           Shop the look <ArrowRight />
