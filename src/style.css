@@ -1107,3 +1107,18 @@ body[data-playing] #atelier {
     left: -15%;
   }
 }
+
+.silkFlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 55;
+}
+.plinth {
+  will-change: transform;
+}
+.salon .studioTools {
+  opacity: var(--reveal, 1);
+}
