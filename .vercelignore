@@ -1,0 +1,6 @@
+*.blend*
+*.jpg
+*.py
+*.mjs
+.github
+dist

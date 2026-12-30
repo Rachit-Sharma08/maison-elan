@@ -554,7 +554,7 @@ body:has(dialog[open]) {
 }
 #atelier {
   position: relative;
-  height: 235svh;
+  height: 505svh;
   background: #e5d9c9;
 }
 .salon {
@@ -646,18 +646,6 @@ body:has(dialog[open]) {
 }
 .continue {
   display: none;
-}
-@media (min-width: 901px) {
-  #collection .grid:has(article:nth-child(10)) article:nth-last-child(-n + 2) {
-    grid-column: span 2;
-  }
-  #collection
-    .grid:has(article:nth-child(10))
-    article:nth-last-child(-n + 2)
-    .card
-    div {
-    aspect-ratio: 1.48;
-  }
 }
 @media (max-aspect-ratio: 13/10) {
   .salon {
@@ -781,7 +769,7 @@ body:has(dialog[open]) {
 }
 @media (prefers-reduced-motion: reduce) {
   #atelier {
-    height: calc(100svh - var(--bar));
+    height: 505svh;
   }
 }
 .tour,
@@ -813,7 +801,7 @@ body[data-playing] .tour {
   visibility: hidden;
 }
 body[data-playing] #atelier {
-  height: 235svh;
+  height: 505svh;
 }
 @media (max-width: 719px) {
   .tour {
@@ -956,5 +944,86 @@ body[data-playing] #atelier {
 @media (prefers-reduced-motion: reduce) {
   body[data-playing] .stage .figure {
     transition: none;
+  }
+}
+
+.filters {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  justify-content: center;
+}
+.salonTabs,
+.piece {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+.salonTabs button {
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  border-bottom: 1px solid transparent;
+  padding: 6px 0;
+}
+.salonTabs [aria-pressed="true"] {
+  border-color: currentColor;
+}
+.piece button {
+  font-size: 14px;
+  padding: 6px 0;
+}
+.piece svg {
+  width: 18px;
+}
+.salon .continue {
+  display: flex;
+  right: var(--edge);
+  top: 6%;
+  padding: 10px;
+}
+@media (max-width: 719px) {
+  .salonTabs {
+    justify-content: center;
+  }
+  .salonTabs button {
+    font-size: 9px;
+  }
+  .filters {
+    column-gap: 12px;
+  }
+  .filters button {
+    font-size: 9px;
+  }
+  .salon .continue {
+    top: 2%;
+    right: 2%;
+  }
+  .salon .studioTools {
+    gap: 6px;
+  }
+  .salon .studioTitle {
+    top: 3%;
+  }
+}
+.salonTabs {
+  width: fit-content;
+  background: #fff9eecf;
+  backdrop-filter: blur(10px);
+  padding: 3px 13px;
+  border-radius: 2px;
+}
+.salonTabs button {
+  font-size: 11px;
+}
+.studioTools small {
+  background: #fff9eecc;
+  padding: 4px 8px;
+}
+@media (max-width: 719px) {
+  .salonTabs {
+    margin: auto;
+  }
+  .salonTabs button {
+    font-size: 10px;
   }
 }

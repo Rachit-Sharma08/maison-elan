@@ -1,4 +1,4 @@
-import { runway as activate, step } from "./runway";
+import { runway as activate, step, visit, ids } from "./runway";
 import { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -82,18 +82,91 @@ const looks = [
     "Brushed wool",
     "A lightly structured jacket cut with broad lapels and deep patch pockets.",
   ],
+  [
+    "Lagoon Gown",
+    "Petrol",
+    "Silk satin",
+    "A gold belt defines the waist of this strapless evening gown.",
+  ],
+  ["Ivoire Knit", "Cream", "Cashmere", "A soft roll neck with ribbed edges."],
+  ["Sienna Midi", "Copper", "Silk", "A fluid midi with sculptural sleeves."],
+  [
+    "Banarasi Sari",
+    "Crimson",
+    "Brocade silk",
+    "Golden floral motifs trace the drape of a rich red pallu.",
+  ],
+  [
+    "Noor Anarkali",
+    "Ivory",
+    "Embroidered silk",
+    "A sheer dupatta frames the embroidered bodice and flared hem.",
+  ],
+  [
+    "Gulzar Lehenga",
+    "Emerald",
+    "Silk and organza",
+    "Gold botanicals run through the skirt and along the sheer dupatta.",
+  ],
+  [
+    "Meher Salwar Kameez",
+    "Dusty rose",
+    "Silk blend",
+    "A tonal dupatta softens the long side slits of the embroidered kurta.",
+  ],
+  [
+    "Rose Shirt",
+    "Blush",
+    "Silk satin",
+    "A vintage point collar and long sleeves with narrow cuffs.",
+  ],
+  [
+    "Olive Trousers",
+    "Olive",
+    "Cotton twill",
+    "Vintage high-waisted trousers with a relaxed leg.",
+  ],
+  [
+    "Oxblood Jacket",
+    "Burgundy",
+    "Leather",
+    "A cropped vintage jacket finished with a brass zip.",
+  ],
+  [
+    "Caramel Shirt",
+    "Caramel",
+    "Linen",
+    "A vintage camp collar with easy short sleeves.",
+  ],
+  [
+    "Espresso Trousers",
+    "Espresso",
+    "Wool twill",
+    "Vintage pleated trousers with a pressed crease.",
+  ],
+  [
+    "Navy Bomber",
+    "Navy",
+    "Cotton sateen",
+    "A vintage zip jacket with gathered cuffs and a fitted hem.",
+  ],
 ].map(([name, color, fabric, desc], id) => ({
   id,
   name,
   color,
   fabric,
   desc,
-  price: [24900, 32900, 28900, 36500, 31500, 34800, 26800, 29800, 35200, 28500][
-    id
-  ],
-  gender: id % 2 ? "Men" : "Women",
+  price: [
+    24900, 32900, 28900, 36500, 31500, 34800, 26800, 29800, 35200, 28500, 35900,
+    15800, 23800, 41900, 32500, 49000, 21800, 11500, 12600, 31800, 9800, 15300,
+    26200,
+  ][id],
+  gender: (id < 13 ? id % 2 : id >= 20) ? "Men" : "Women",
   src: "./" + id + ".webp",
 }));
+const lineup = [0, 1, 13, 14, 15, 16, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(
+  (i) => looks[i],
+);
 const money = (n: number) => "₹" + n.toLocaleString("en-IN");
 type Item = { id: number; size: string; qty: number };
 function stored<T>(key: string, init: T) {
@@ -122,7 +195,7 @@ function App() {
     total = bag.reduce((s, b) => s + b.qty * looks[b.id].price, 0);
   function go(i: number) {
     window.scrollTo({
-      top: ((i + looks.length) % looks.length) * step(),
+      top: ((i + lineup.length) % lineup.length) * step(),
       behavior: smooth(),
     });
   }
@@ -195,7 +268,19 @@ function App() {
       ? saved.includes(l.id)
       : q.trim().toLowerCase() === "men"
         ? l.gender === "Men"
-        : [l.name, l.gender, l.color, l.fabric]
+        : [
+            l.name,
+            l.gender,
+            l.color,
+            l.fabric,
+            l.id >= 17
+              ? "vintage"
+              : l.id >= 13
+                ? l.id === 13
+                  ? "indian wear saree"
+                  : "indian wear"
+                : "",
+          ]
             .join(" ")
             .toLowerCase()
             .includes(q.toLowerCase().trim()),
@@ -224,7 +309,7 @@ function App() {
       const t = (now - start) / 1000;
       const a = document.getElementById("atelier")!,
         h = document.querySelector("header")!.offsetHeight;
-      const end = (looks.length - 1) * step(),
+      const end = (lineup.length - 1) * step(),
         entry = a.offsetTop - h,
         exit =
           a.offsetTop +
@@ -233,21 +318,21 @@ function App() {
             innerHeight - h) -
           h;
       let y = 0;
-      if (t < 14) {
-        const phase = t / 1.5;
+      if (t < 17) {
+        const phase = t;
         y = Math.min(
           end,
           (Math.floor(phase) + ease(((phase % 1) - 0.33) / 0.67)) * step(),
         );
-      } else if (t < 16) y = end + (entry - end) * ease((t - 14) / 2);
-      else if (t < 23) y = entry + (exit - entry) * ease((t - 16.65) / 6.35);
+      } else if (t < 19) y = end + (entry - end) * ease((t - 17) / 2);
+      else if (t < 31) y = entry + ((exit - entry) * (t - 19)) / 12;
       else
         y =
           exit +
           (document.getElementById("collection")!.offsetTop - h - exit) *
-            ease((t - 23) / 2);
+            ease((t - 31) / 2);
       window.scrollTo({ top: y, behavior: "instant" });
-      if (t < 25) frame = requestAnimationFrame(run);
+      if (t < 33) frame = requestAnimationFrame(run);
       else stop();
     }
     frame = requestAnimationFrame(run);
@@ -257,7 +342,7 @@ function App() {
       delete body.dataset.playing;
     };
   }, [playing]);
-  const active = looks[current];
+  const active = lineup[current];
   return (
     <>
       <header>
@@ -327,7 +412,9 @@ function App() {
             }}
           >
             <div className="season">
-              <small>Autumn / Winter 26</small>
+              <button className="tour indian" onClick={() => go(2)}>
+                Indian wear ↗
+              </button>
               <button
                 className="tour"
                 onClick={() => {
@@ -339,12 +426,12 @@ function App() {
                 Play runway
               </button>
             </div>
-            {looks.map((l) => (
+            {lineup.map((l, index) => (
               <button
                 className="figure"
                 key={l.id}
-                aria-label={"Look " + num(l.id) + " " + l.name}
-                onClick={() => (l.id === current ? detail(l.id) : go(l.id))}
+                aria-label={"Look " + num(index) + " " + l.name}
+                onClick={() => (index === current ? detail(l.id) : go(index))}
               >
                 <img draggable={false} src={l.src} alt="" />
               </button>
@@ -354,7 +441,7 @@ function App() {
                 Look {num(current)} &nbsp; / &nbsp; {active.gender}
               </small>
               <h1>{active.name}</h1>
-              <button className="link" onClick={() => detail(current)}>
+              <button className="link" onClick={() => detail(active.id)}>
                 Shop the look <ArrowRight />
               </button>
             </div>
@@ -373,11 +460,11 @@ function App() {
                 <i>
                   <b
                     style={{
-                      width: ((current + 1) / looks.length) * 100 + "%",
+                      width: ((current + 1) / lineup.length) * 100 + "%",
                     }}
                   />
                 </i>{" "}
-                {looks.length}
+                {lineup.length}
               </div>
               <button aria-label="Next look" onClick={() => go(current + 1)}>
                 <ArrowRight />
@@ -398,7 +485,7 @@ function App() {
           <small>Fall tailoring &nbsp; / &nbsp; AW 26</small>
           <h2>The Collection</h2>
           <div className="filters">
-            {["All", "Women", "Men"].map((f) => (
+            {["All", "Women", "Men", "Indian wear", "Vintage"].map((f) => (
               <button
                 key={f}
                 aria-pressed={filter === f}
@@ -408,7 +495,15 @@ function App() {
               </button>
             ))}
           </div>
-          {list(looks.filter((l) => filter === "All" || l.gender === filter))}
+          {list(
+            looks.filter(
+              (l) =>
+                filter === "All" ||
+                l.gender === filter ||
+                (filter === "Indian wear" && l.id >= 13 && l.id <= 16) ||
+                (filter === "Vintage" && l.id >= 17),
+            ),
+          )}
         </section>
         <section className="campaign">
           <small>Maison Élan &nbsp; / &nbsp; Campaign 26</small>
@@ -501,8 +596,14 @@ function App() {
             <button className="buy" disabled={!size} onClick={add}>
               {size ? "Add to bag" : "Select a size"}
             </button>
-            {[2, 5, 6, 8, 9].includes(product) && (
-              <button className="link" onClick={() => jump("atelier")}>
+            {ids.includes(product) && (
+              <button
+                className="link"
+                onClick={() => {
+                  open("");
+                  requestAnimationFrame(() => visit(ids.indexOf(product)));
+                }}
+              >
                 Enter the 3D atelier <ArrowRight />
               </button>
             )}
@@ -595,7 +696,7 @@ function App() {
             <h3>Maison Élan</h3>
             <p>
               A digital fashion study in movement, tailoring and light. Explore
-              ten looks and two interactive garment studies.
+              twenty-three looks and eleven interactive garment studies.
             </p>
           </>
         )}

@@ -135,3 +135,16 @@ export function runway(el: HTMLElement, select: (n: number) => void) {
     cancelAnimationFrame(frame);
   };
 }
+
+export const ids = [2, 5, 10, 11, 12, 17, 18, 19, 20, 21, 22];
+export function visit(i: number) {
+  const a = document.getElementById("atelier")!,
+    b = a.querySelector<HTMLElement>(".salon")!;
+  window.scrollTo({
+    top:
+      a.offsetTop -
+      document.querySelector("header")!.offsetHeight +
+      ((a.offsetHeight - b.offsetHeight) * i) / (ids.length - 1),
+    behavior: motion() ? "smooth" : "instant",
+  });
+}

@@ -61,7 +61,7 @@ try {
       await drag(280, 350, -140, 0);
       assert.notEqual(await p.locator("h1").innerText(), title);
     }
-    await p.evaluate((y) => scrollTo(0, y), step * 9);
+    await p.evaluate((y) => scrollTo(0, y), step * 16);
     await capture("end");
     await p.locator(".scroll").click();
     await p.waitForSelector("canvas", { timeout: 12000 });
@@ -71,10 +71,10 @@ try {
     await capture("silk");
     await p.evaluate(() => scrollBy(0, innerHeight * 0.7));
     await capture("last");
-    await p.locator('[aria-label="Champagne"]').click();
+    await p.locator(".salonTabs button:last-child").click();
     await p.waitForTimeout(960);
     await capture("solo");
-    assert.equal(await p.locator("#collection article").count(), 10);
+    assert.equal(await p.locator("#collection article").count(), 23);
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth),
       width,
