@@ -30,7 +30,7 @@ try {
   await page.waitForSelector("text=Demo order complete");
   await page.keyboard.press("Escape");
   await page.click('header button:text-is("Atelier")');
-  await page.waitForSelector("canvas");
+  await page.waitForSelector(".garment:not([hidden]) img");
   await capture("dress");
   await page.click('header button:text-is("Women")');
   await capture("women");

@@ -1,31 +1,5 @@
 import { ids, motion, visit } from "./runway";
 
-// Key the studio whites once on load, keeping the original photo for the shop.
-export function portrait(photo: HTMLImageElement) {
-  const canvas = photo.nextElementSibling as HTMLCanvasElement;
-  const h = (canvas.height = Math.min(photo.naturalHeight, 1440));
-  const w = (canvas.width = Math.round(
-    (photo.naturalWidth * h) / photo.naturalHeight,
-  ));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  ctx.drawImage(photo, 0, 0, w, h);
-  const frame = ctx.getImageData(0, 0, w, h),
-    data = frame.data;
-  for (let i = 0; i < data.length; i += 4) {
-    const min = Math.min(data[i], data[i + 1], data[i + 2]);
-    const y = i / (4 * w * h);
-    const a = Math.min(1, Math.max(0, (253 - min) / (y > 0.89 ? 55 : 19)));
-    data[i + 3] *= a;
-    if (a > 0 && a < 1)
-      for (let c = 0; c < 3; c++)
-        data[i + c] = Math.max(0, 255 - (255 - data[i + c]) / a);
-  }
-  ctx.putImageData(frame, 0, 0);
-  photo.hidden = true;
-  canvas.hidden = false;
-}
-
 export function arrange(el: HTMLDivElement, select: (n: number) => void) {
   const block = el.parentElement!,
     section = block.parentElement!;
@@ -60,19 +34,13 @@ export function arrange(el: HTMLDivElement, select: (n: number) => void) {
         outer = narrow ? 1 : 2;
       card.hidden = u >= outer + 0.6;
       if (card.hidden) return;
-      const near = Math.min(1, u),
-        far = Math.max(0, u - 1);
-      const shift =
-        Math.sign(d) * (near * (narrow ? 34 : 20) + far * (narrow ? 20 : 15));
-      const scale = 1 - near * (narrow ? 0.39 : 0.26) - far * 0.16;
-      card.style.transform =
-        "translateX(-50%) translate(" +
-        shift +
-        "vw," +
-        (-near * 7 - far * 5) +
-        "%) scale(" +
-        scale +
-        ")";
+      // Project a circular rail onto the marble stage.
+      const theta = (d * Math.PI * 2) / ids.length;
+      const shift = Math.sin(theta) * (narrow ? 63 : 41);
+      const depth = (1 - Math.cos(theta)) * (narrow ? 2.2 : 1);
+      const scale = 1 / (1 + 1.65 * depth);
+      card.style.transform = `translateX(-50%) translate(${shift}vw,${-depth * 21}%) scale(${scale})`;
+      card.style.setProperty("--turn", -Math.sin(theta) * 26 + "deg");
       card.style.opacity = String(Math.min(1, 1 - (u - outer) / 0.6));
       card.style.zIndex = String(Math.round(40 - 10 * u));
       card.tabIndex = i === next ? 0 : -1;

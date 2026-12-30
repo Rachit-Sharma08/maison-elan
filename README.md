@@ -19,7 +19,7 @@ Use Node 24 and run `npm ci`, then `npm run dev -- --port 5179`. Open http://loc
 ## How the experience works
 
 - **Runway** — Scroll progress moves 17 photographic looks through a continuous depth effect. Arrow buttons, keyboard navigation and horizontal swipes select looks. Reduced motion switches to discrete steps.
-- **The Salon** — Eleven Flow portraits share the runway photography. Canvas removes studio whites at load time and CSS places the models along a curved marble stage. The original Blender studies remain in the repository for reference. The live salon does not load the 3D models.
+- **The Salon** — Eleven isolated garment photos from Google Flow orbit a marble stage. Each transparent WebP follows a circular path as you scroll. The runway retains its model photography. The original Blender studies remain in the repository for reference. The live salon does not load the 3D models.
 - **Store** — React and TypeScript handle search, category filters, sizes, saved looks and bag quantities. Browser local storage keeps the bag and wishlist on this device. Prices and sizing are illustrative.
 
 Runway stills and campaign photography were generated in Google Flow. The Blender dress is an original 3D interpretation of the garnet look. Typography uses Bodoni Moda and Manrope. Icons use Lucide.

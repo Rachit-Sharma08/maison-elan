@@ -64,7 +64,7 @@ try {
     await p.evaluate((y) => scrollTo(0, y), step * 16);
     await capture("end");
     await p.locator(".scroll").click();
-    await p.waitForSelector("canvas", { timeout: 12000 });
+    await p.waitForSelector(".garment:not([hidden]) img", { timeout: 12000 });
     await p.waitForTimeout(850);
     await capture("pair");
     await p.evaluate(() => scrollBy(0, innerHeight * 0.68));
@@ -74,6 +74,20 @@ try {
     await p.locator(".salonTabs button:last-child").click();
     await p.waitForTimeout(960);
     await capture("solo");
+    assert.equal(await p.locator(".salon .garment img").count(), 11);
+    assert.ok(
+      await p
+        .locator(".salon .garment img")
+        .evaluateAll((imgs) =>
+          imgs.every(
+            (img) => img.naturalWidth > 0 && img.src.includes("/salon/"),
+          ),
+        ),
+    );
+    await p.locator(".salonTabs button").nth(1).click();
+    await p.waitForTimeout(950);
+    await capture("vintage");
+    assert.match(await p.locator(".piece").innerText(), /Rose Shirt/);
     assert.equal(await p.locator("#collection article").count(), 23);
     assert.equal(
       await p.evaluate(() => document.documentElement.scrollWidth),

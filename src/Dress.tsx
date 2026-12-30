@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { ChevronDown, ArrowRight, ArrowLeft } from "lucide-react";
-import { arrange, portrait } from "./salon";
+import { arrange } from "./salon";
 import { visit, ids } from "./runway";
 export default function Dress({
   looks,
@@ -31,17 +31,11 @@ export default function Dress({
         {ids.map((id, i) => (
           <button
             key={id}
-            className="portrait"
+            className="garment"
             aria-label={looks[id].name}
             onClick={() => (i === index ? show(id) : visit(i))}
           >
-            <img
-              alt=""
-              src={looks[id].src}
-              draggable={false}
-              onLoad={(e) => portrait(e.currentTarget)}
-            />
-            <canvas hidden />
+            <img alt="" src={"./salon/" + id + ".webp"} draggable={false} />
           </button>
         ))}
       </div>
